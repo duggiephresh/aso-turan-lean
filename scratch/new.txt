@@ -1,2 +1,0 @@
-  change _ = if H.Adj (e x) (e y) then fA (dg H (e x)) (dg H (e y)) else 0
-  rw [dg_iso e x, dg_iso e y]
