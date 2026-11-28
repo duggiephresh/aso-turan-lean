@@ -83,7 +83,7 @@ def iterF : ℕ → ℕ → ℕ → ℕ
   | f + 1, n, g => if (g + n / g) / 2 < g then iterF f n ((g + n / g) / 2) else g
 
 /-- A guess for `⌊√n⌋`. Its correctness is checked where it is used, never assumed. -/
-def isqrtGuess (n : ℕ) : ℕ := iterF 100 n (1 <<< (n.log2 / 2 + 1))
+def isqrtGuess (n : ℕ) : ℕ := iterF 200 n (n + 1)
 
 /-- A lower bound for `√(m / S)`, scaled by `S`. -/
 def sqrtLo (m : ℤ) : ℤ :=

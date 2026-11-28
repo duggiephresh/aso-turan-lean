@@ -10,7 +10,7 @@
    "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
    "name": "mathlib",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "v4.36.0",
+   "inputRev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
    "inherited": false,
    "configFile": "lakefile.lean"
   },
@@ -111,7 +111,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "palomar_unit_fractions",
+ "name": "aso_turan_lean",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }

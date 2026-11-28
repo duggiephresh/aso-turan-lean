@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "AsoTuran.conjecture_4_1",
+    "AsoTuran.conjecture_4_1_connected"
+  ],
+  "definition_names": [
+    "AsoTuran.aso"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

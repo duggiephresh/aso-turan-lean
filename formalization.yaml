@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4
+version: "v0.4"
+
+project:
+  name: "The Turán graph maximises the augmented Sombor index among k-partite graphs (Xu–Das–Bera, Conjecture 4.1)"
+  description: >-
+    For every k-partite graph G of order n ≥ 3 with no component isomorphic to P₂ (the class on which the augmented
+    Sombor index ASO(G) = Σ_{uv ∈ E} √((d_u² + d_v²)/(d_u + d_v − 2)) is defined), ASO(G) ≤ ASO(Tₙ(k)), with
+    equality if and only if G ≅ Tₙ(k). This is Conjecture 4.1 of Xu, Das and Bera, with the right-hand side stated
+    as ASO(Tₙ(k)) because the printed closed formula has typos. The proof: adding an edge raises ASO (Lemma M), so
+    complete multipartite graphs dominate; a Robin Hood exchange then raises ASO strictly. The exchange quantity is
+    rewritten exactly, by divided differences, as √n·(a − b − 1)·Ψ with Ψ an explicit algebraic function, and Ψ > 0
+    on a compact region is proved by an interval branch-and-bound (1,503 boxes) evaluated inside the Lean kernel by
+    a fixed-point interval evaluator proved sound in Lean.
+    Production: the informal proof, its referee checks and this Lean formalization were produced by AI agents
+    (Claude, Anthropic) in a project run by Doug Phillips. He set the goals, directed the work and is responsible for
+    this entry, but he did not independently verify the mathematics. Correctness of the stated theorems rests on the
+    kernel checks recorded here. No human mathematician has yet reviewed the work.
+  authors:
+    - "Doug Phillips"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Doug Phillips"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C09", "05C35", "05C92"]
+
+sources:
+  - title: "Structural Properties and Applications of the Augmented Sombor Index"
+    authors:
+      - "Chunlei Xu"
+      - "Kinkar Chandra Das"
+      - "Jayanta Bera"
+    type: "article"
+    location: "arXiv:2606.26509v2; Czechoslovak Mathematical Journal 76(3) (2026) 1077–1110"
+    relationship: formalizes
+    note: "Section 4, Conjecture 4.1. ASO is defined (Section 1) for graphs with at least three vertices and no P₂ component."
+
+status:
+  scope: >-
+    Both Challenge statements are proved in full. The main theorem assumes n ≥ 3, G.Colorable k (k-partite, empty
+    parts allowed) and no edge with both endpoints of degree 1 (no P₂ component); the second theorem is the special
+    case of connected graphs. The bound is ASO(turanGraph n k), with the equality case G ≅ Tₙ(k).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Lean 4 v4.36.0 with Mathlib (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842); decide +kernel for the
+        interval branch-and-bound; #print axioms. Python (mpmath, sympy) for the numerical identity check, the
+        prototype branch-and-bound and the linear_combination coefficients.
+      cost:
+        wall_time: "one agent session"
+        spend_usd: "subscription-based"
+        hardware: "local machine (Apple silicon laptop)"
+      prompting_notes: "The human set goals; the agents proposed, ran and checked the mathematics."
+  spend_usd: "subscription-based"
+  notes: "Directed by Doug Phillips. The statement was audited against the paper text by an independent agent."
+
+fidelity:
+  divergences: >-
+    The printed right-hand side of Conjecture 4.1 is replaced by ASO(Tₙ(k)), which is what the text states; the
+    printed formula has two typos and is false for Tₙ(k) itself when read literally. "k-partite" is G.Colorable k,
+    which allows empty parts (a weaker hypothesis, so a stronger theorem). Graphs live on an arbitrary finite vertex
+    type, and Tₙ(k) is Mathlib's turanGraph on Fin n.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The statement was checked against the paper by an independent agent (faithful, not weaker). The informal proof
+    was refereed three times by independent agents before formalization. No human mathematical review yet.
+
+alignment:
+  namespace: "AsoTuran"
+  statements:
+    - source: "Xu–Das–Bera, Conjecture 4.1"
+      lean: "AsoTuran.conjecture_4_1"
+      module: "Challenge"
+      status: proved
+      note: "Graphs with no P₂ component, the domain on which the paper defines ASO."
+    - source: "Xu–Das–Bera, Conjecture 4.1 (connected graphs)"
+      lean: "AsoTuran.conjecture_4_1_connected"
+      module: "Challenge"
+      status: proved
+      note: "The special case of connected graphs, the setting of the paper's abstract."
+
+acknowledgements: "Mathlib; the Palomar registry; Xu, Das and Bera for the question."
