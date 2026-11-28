@@ -152,4 +152,115 @@ theorem exchange_lt (n : ℕ) (hn : 3 ≤ n) (s : Fin k → ℕ) (hsum : ∑ l, 
   · apply Finset.sum_congr rfl; intro l _
     simp only [wt, ha1]; push_cast; ring
 
+/-! ### Robin Hood descent -/
+
+lemma move_sum (s : Fin k → ℕ) {i j : Fin k} (hij : i ≠ j) (hgap : s j + 2 ≤ s i) :
+    ∑ l, move s i j l = ∑ l, s l := by
+  rw [sum_three hij (move s i j), sum_three hij s]
+  have hi : move s i j i = s i - 1 := by simp [move, Function.update_of_ne hij]
+  have hj : move s i j j = s j + 1 := by simp [move]
+  have hl : ∑ l ∈ (univ.erase i).erase j, move s i j l = ∑ l ∈ (univ.erase i).erase j, s l := by
+    apply Finset.sum_congr rfl; intro l hl; simp only [mem_erase] at hl
+    simp [move, Function.update_of_ne hl.1, Function.update_of_ne hl.2.1]
+  rw [hi, hj, hl]; omega
+
+lemma move_sq (s : Fin k → ℕ) {i j : Fin k} (hij : i ≠ j) (hgap : s j + 2 ≤ s i) :
+    ∑ l, move s i j l ^ 2 < ∑ l, s l ^ 2 := by
+  rw [sum_three hij (fun l => move s i j l ^ 2), sum_three hij (fun l => s l ^ 2)]
+  have hi : move s i j i = s i - 1 := by simp [move, Function.update_of_ne hij]
+  have hj : move s i j j = s j + 1 := by simp [move]
+  have hl : ∑ l ∈ (univ.erase i).erase j, move s i j l ^ 2 = ∑ l ∈ (univ.erase i).erase j, s l ^ 2 := by
+    apply Finset.sum_congr rfl; intro l hl; simp only [mem_erase] at hl
+    simp [move, Function.update_of_ne hl.1, Function.update_of_ne hl.2.1]
+  rw [hi, hj, hl]
+  have : (s i - 1) ^ 2 + (s j + 1) ^ 2 < s i ^ 2 + s j ^ 2 := by
+    obtain ⟨a, ha⟩ : ∃ a, s i = a + 1 := ⟨s i - 1, by omega⟩
+    rw [ha, Nat.add_sub_cancel]; nlinarith
+  omega
+
+/-- **Robin Hood descent.** Every size vector is dominated by a balanced one, strictly if it is not balanced. -/
+theorem robin_hood (n : ℕ) (hn : 3 ≤ n) : ∀ (M : ℕ) (s : Fin k → ℕ), ∑ l, s l ^ 2 = M → ∑ l, s l = n →
+    ∃ b : Fin k → ℕ, Balanced b ∧ ∑ l, b l = n ∧ Phi2 n s ≤ Phi2 n b ∧ (¬ Balanced s → Phi2 n s < Phi2 n b) := by
+  intro M
+  induction M using Nat.strong_induction_on with
+  | _ M ih =>
+  intro s hM hs
+  by_cases hb : Balanced s
+  · exact ⟨s, hb, hs, le_rfl, fun h => absurd hb h⟩
+  · have : ∃ i j, s j + 2 ≤ s i := by
+      unfold Balanced at hb; push Not at hb
+      obtain ⟨i, j, h⟩ := hb; exact ⟨i, j, by omega⟩
+    obtain ⟨i, j, hgap⟩ := this
+    have hij : i ≠ j := by rintro rfl; omega
+    obtain ⟨b, hbb, hbs, hle, -⟩ := ih _ (hM ▸ move_sq s hij hgap) (move s i j) rfl
+      ((move_sum s hij hgap).trans hs)
+    have hlt := exchange_lt n hn s hs hij hgap
+    exact ⟨b, hbb, hbs, by linarith, fun _ => by linarith⟩
+
+/-! ### Balanced vectors are unique up to permutation -/
+
+lemma Phi2_perm (n : ℝ) (s : Fin k → ℕ) (σ : Equiv.Perm (Fin k)) : Phi2 n (s ∘ σ) = Phi2 n s := by
+  unfold Phi2
+  exact Fintype.sum_equiv σ _ _ (fun p => Fintype.sum_equiv σ _ _ (fun q => by
+    simp [σ.injective.ne_iff]))
+
+lemma balanced_count (s : Fin k → ℕ) (hb : Balanced s) (hk : 0 < k) :
+    ∃ m c, c < k ∧ ∑ l, s l = k * m + c ∧ ∀ v, #(univ.filter (s · = v)) =
+      (if v = m then k - c else 0) + (if v = m + 1 then c else 0) := by
+  obtain ⟨i0, -, hmin⟩ := Finset.exists_min_image univ s ⟨⟨0, hk⟩, mem_univ _⟩
+  set m := s i0
+  have hrange : ∀ l, s l = m ∨ s l = m + 1 := by
+    intro l; have h1 := hmin l (mem_univ l); have h2 := hb l i0; omega
+  set c := #(univ.filter (s · = m + 1)) with hc
+  have hcount0 : #(univ.filter (s · = m)) = k - c := by
+    have h := Finset.card_filter_add_card_filter_not (s := (univ : Finset (Fin k))) (fun l => s l = m)
+    have : univ.filter (fun l => ¬ s l = m) = univ.filter (s · = m + 1) := by
+      ext l; simp only [mem_filter, mem_univ, true_and]; have := hrange l; omega
+    rw [this, card_univ, Fintype.card_fin] at h
+    omega
+  have hck : c < k := by
+    have h1 : 0 < #(univ.filter (s · = m)) := Finset.card_pos.mpr ⟨i0, by simp [m]⟩
+    have h2 : c ≤ k := by
+      rw [hc]; exact (Finset.card_filter_le _ _).trans (by simp)
+    omega
+  refine ⟨m, c, hck, ?_, ?_⟩
+  · have : ∀ l, s l = m + (if s l = m + 1 then 1 else 0) := by
+      intro l; rcases hrange l with h | h <;> simp [h]
+    rw [Finset.sum_congr rfl (fun l _ => this l), Finset.sum_add_distrib, Finset.sum_const, card_univ,
+      Fintype.card_fin, smul_eq_mul, Finset.sum_boole]
+    simp [hc]
+  · intro v
+    by_cases hv : v = m
+    · subst hv; simp [hcount0]
+    · by_cases hv1 : v = m + 1
+      · subst hv1; simp [hc]
+      · simp only [hv, hv1, if_false, add_zero]
+        rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+        intro l _; have := hrange l; omega
+
+lemma balanced_perm (s t : Fin k → ℕ) (hs : Balanced s) (ht : Balanced t) (hst : ∑ l, s l = ∑ l, t l) :
+    ∃ σ : Equiv.Perm (Fin k), ∀ i, s (σ i) = t i := by
+  rcases Nat.eq_zero_or_pos k with hk | hk
+  · subst hk; exact ⟨Equiv.refl _, fun i => i.elim0⟩
+  obtain ⟨m, c, hc, hsum, hcnt⟩ := balanced_count s hs hk
+  obtain ⟨m', c', hc', hsum', hcnt'⟩ := balanced_count t ht hk
+  have hmm : m = m' ∧ c = c' := by
+    rw [hsum, hsum'] at hst
+    have h1 : (k * m + c) / k = m ∧ (k * m + c) % k = c := (Nat.div_mod_unique hk).mpr ⟨by ring, hc⟩
+    have h2 : (k * m' + c') / k = m' ∧ (k * m' + c') % k = c' := (Nat.div_mod_unique hk).mpr ⟨by ring, hc'⟩
+    rw [hst] at h1
+    exact ⟨h1.1.symm.trans h2.1, h1.2.symm.trans h2.2⟩
+  obtain ⟨rfl, rfl⟩ := hmm
+  have hfib : ∀ v, Fintype.card {a // t a = v} = Fintype.card {b // s b = v} := by
+    intro v
+    rw [Fintype.card_subtype, Fintype.card_subtype, hcnt, hcnt']
+  let e : ∀ v, {a // t a = v} ≃ {b // s b = v} := fun v => Fintype.equivOfCardEq (hfib v)
+  exact ⟨Equiv.ofFiberEquiv e, fun i => Equiv.ofFiberEquiv_map e i⟩
+
+lemma Phi2_balanced_eq (n : ℝ) (s t : Fin k → ℕ) (hs : Balanced s) (ht : Balanced t)
+    (hst : ∑ l, s l = ∑ l, t l) : Phi2 n s = Phi2 n t := by
+  obtain ⟨σ, hσ⟩ := balanced_perm s t hs ht hst
+  have : t = s ∘ σ := funext fun i => (hσ i).symm
+  rw [this, Phi2_perm]
+
 end AsoTuran
