@@ -16,3 +16,8 @@ covers ALL n >= 3 at once (no small-case split).
   `bnb_root : bnb 30 root = true := by decide +kernel` (1,503 box evaluations, ~55 s kernel),
   `psi_pos`.
 Numerical identity check: scripts/psi_check.py (rel. error 6e-47 on 2000 random instances).
+
+## Theorem E* (done)
+- AsoTuran/Exchange.lean, AsoTuran/ExchangeMain.lean: exact identity
+  E*(n, n(β+Δ), nβ, nτ) = √n (nΔ − 1) Ψ(β,Δ,τ,1/n) (`Estar_scaled`, divided differences, no calculus) and
+  `Estar_pos`: 0 < E*(n,a,b,t) for real b ≥ 0, a ≥ b+2, t ≥ 1, a+b+t ≤ n.
