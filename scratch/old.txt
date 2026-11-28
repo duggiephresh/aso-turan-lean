@@ -1,0 +1,1 @@
+  rw [dg_iso e x, dg_iso e y]
